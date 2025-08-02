@@ -1,0 +1,81 @@
+/* מבנה כללי */
+.registration-container {
+  min-height: 100vh;
+  background-color: #f3f4f6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+/* קופסת טופס */
+.registration-form {
+  background-color: #fff;
+  padding: 2rem;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 12px;
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+}
+
+/* כותרת */
+.registration-form h2 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-size: 1.6rem;
+}
+
+/* אינפוטים */
+.registration-form input {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.registration-form input:focus {
+  border-color: #1e90ff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(30, 144, 255, 0.2);
+}
+
+/* שגיאות */
+.registration-form .error-text {
+  color: #dc3545;
+  font-size: 0.85rem;
+  margin-top: -0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.registration-form .input-error {
+  border-color: #dc3545;
+}
+
+/* כפתורים */
+.registration-form button {
+  width: 100%;
+  padding: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  background-color: #1e90ff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  margin-bottom: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.registration-form button:hover:not(:disabled) {
+  background-color: #167bd9;
+}
+
+.registration-form button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}

@@ -1,0 +1,14 @@
+.order-total {
+  margin-top: 1rem;
+  font-size: 1.2rem;
+}
+
+.delete-order-btn {
+  background-color: crimson;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 1rem;
+}
