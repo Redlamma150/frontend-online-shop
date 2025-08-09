@@ -7,6 +7,7 @@
 }
 
 .item-card {
+  position: relative; /* כדי למקם את ה־badge בפנים */
   background: white;
   border-radius: 15px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
@@ -15,6 +16,30 @@
   transition: transform 0.3s ease;
   text-align: center;
 }
+
+.stock-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px; /* אם תרצה בצד ימין: right: 8px; left: auto; */
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eef2ff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+.stock-ok  { color: #1a7f37; background: #eaf7ee; }
+.stock-low { color: #946200; background: #fff7db; }
+.stock-out { color: #c62828; background: #ffe7e7; }
+
+.order-button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.item-stock { font-size: 0.85rem; color: #666; margin-bottom: 0.3rem; }
+
 
 .item-card:hover {
   transform: translateY(-5px);

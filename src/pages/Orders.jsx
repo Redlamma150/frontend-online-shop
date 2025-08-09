@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react'
-import '../styles/Orders.css'
-import { getUserOrders, getOrderItems, completeOrder, deleteOrder } from '../services/ApiService';
+import React, { useEffect, useState } from 'react';
+import '../styles/Orders.css';
+import { getUserOrders, getOrderItems, cancelTempOrder } from '../services/ApiService';
 import { useNavigate } from 'react-router-dom';
-
+import { deleteClosedOrder } from '../services/ApiService';
 
 const Orders = () => {
     const [orders, setOrders] = useState([]);
@@ -13,38 +13,41 @@ const Orders = () => {
         fetchOrdersWithItems();
     }, []);
 
-    const calculateTotal = (items) => {
-        return items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
-    };
-
+    const calculateTotal = (items) =>
+        items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
 
     const fetchOrdersWithItems = async () => {
         try {
             const { data: ordersData } = await getUserOrders();
 
-            const ordersWithItems = await Promise.all(ordersData.map(async (order) => {
-                const { data: items } = await getOrderItems(order.id);
-                const total = calculateTotal(items);
-                return { ...order, items, total };
-            })
+            const ordersWithItems = await Promise.all(
+                ordersData.map(async (order) => {
+                    const { data: items } = await getOrderItems(order.id);
+                    const total = calculateTotal(items);
+                    return { ...order, items, total };
+                })
             );
 
             setOrders(ordersWithItems);
         } catch (err) {
-            console.error("Failed to fetch orders", err);
+            console.error('Failed to fetch orders', err);
         }
-    }
+    };
 
     const toggleOrderItems = (orderId) => {
         setExpandedOrderId((prev) => (prev === orderId ? null : orderId));
     };
 
-    const handleDeleteOrder = async (orderId) => {
-        const confirmed = window.confirm('Are you sure you want to delete this order?');
+    const handleDeleteOrder = async (order) => {
+        const confirmed = window.confirm('בטוח למחוק את ההזמנה?');
         if (!confirmed) return;
 
         try {
-            await deleteOrder(orderId);
+            if (order.status === 'TEMP') {
+                await cancelTempOrder();
+            } else {
+                await deleteClosedOrder(order.id);
+            }
             fetchOrdersWithItems();
         } catch (err) {
             console.error('Failed to delete order', err);
@@ -52,10 +55,8 @@ const Orders = () => {
     };
 
 
-    const formatDate = (dateStr) => {
-        const options = { year: 'numeric', month: 'long', day: 'numeric' };
-        return new Date(dateStr).toLocaleDateString('en-US', options);
-    };
+    const formatDate = (dateStr) =>
+        new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
     return (
         <div className='orders-page'>
@@ -77,20 +78,21 @@ const Orders = () => {
                             {order.total !== undefined ? `$${order.total.toFixed(2)}` : '$0.00'}
                         </p>
 
-
                         <div className="order-actions">
                             {order.status === 'TEMP' && (
                                 <button
                                     className="complete-btn"
-                                    onClick={() => navigate('/checkout')}
+                                    onClick={() => navigate('/checkout', { state: { orderId: order.id } })}
                                 >
                                     השלם את ההזמנה
                                 </button>
-
                             )}
-                            <button className="delete-btn" onClick={() => handleDeleteOrder(order.id)}>
+
+                            <button className="delete-btn" onClick={() => handleDeleteOrder(order)}>
                                 מחק הזמנה
                             </button>
+
+
                             <button className="toggle-btn" onClick={() => toggleOrderItems(order.id)}>
                                 {expandedOrderId === order.id ? 'הסתר פריטים' : 'הצג פריטים'}
                             </button>
@@ -106,7 +108,7 @@ const Orders = () => {
                                         <th>מחיר ליחידה</th>
                                         <th>מחיר כולל</th>
                                     </tr>
-                                 </thead>
+                                </thead>
                                 <tbody>
                                     {order.items.map((item) => (
                                         <tr key={item.id}>
@@ -115,6 +117,7 @@ const Orders = () => {
                                             <td>{item.quantity}</td>
                                             <td>${item.unit_price.toFixed(2)}</td>
                                             <td>${(item.unit_price * item.quantity).toFixed(2)}</td>
+                                            <td>נשאר במלאי: {item.remaining_stock}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -125,5 +128,6 @@ const Orders = () => {
             )}
         </div>
     );
-}
+};
+
 export default Orders;

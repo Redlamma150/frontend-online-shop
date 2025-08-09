@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addItemToOrder } from '../services/ApiService';
 import  OrderPopupContext  from '../contexts/OrderPopupContext';
@@ -6,7 +6,7 @@ import UserContext from '../contexts/UserContext';
 
 
 
-const AddToOrderButton = ({ itemId }) => {
+const AddToOrderButton = ({ itemId, onRemainingUpdate }) => {
   const navigate = useNavigate();
   const { openPopup } = useContext(OrderPopupContext);
   const { currentUser } = useContext(UserContext);
@@ -16,9 +16,11 @@ const AddToOrderButton = ({ itemId }) => {
       navigate('/login');
       return;
     }
-
-    try {
-      await addItemToOrder(itemId);
+ try {
+      const res = await addItemToOrder(itemId); // עכשיו מחזיר remaining
+      if (onRemainingUpdate && res.data?.remaining !== undefined) {
+        onRemainingUpdate(res.data.remaining);
+      }
       openPopup();
     } catch (err) {
       console.error("Failed to add item to order", err);

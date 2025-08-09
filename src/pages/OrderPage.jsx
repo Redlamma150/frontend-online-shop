@@ -3,9 +3,7 @@ import '../styles/OrderPage.css'
 import { getOrderItems } from '../services/ApiService';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
-import { removeItemFromOrder } from '../services/ApiService';
-import { deleteOrder } from '../services/ApiService';
-import { completeOrder } from '../services/ApiService';
+import { removeItemFromOrder, cancelTempOrder, completeOrder } from '../services/ApiService';
 
 
 const OrderPage = () => {
@@ -29,13 +27,13 @@ const OrderPage = () => {
         }
     };
 
-const handleCompleteOrder = () => {
-  if (items.length === 0) {
-    alert("ההזמנה ריקה.");
-    return;
-  }
-  navigate('/checkout', { state: { orderId } });
-};
+    const handleCompleteOrder = () => {
+        if (items.length === 0) {
+            alert("ההזמנה ריקה.");
+            return;
+        }
+        navigate('/checkout', { state: { orderId } });
+    };
 
     const handleRemoveItem = async (itemId) => {
         try {
@@ -53,18 +51,19 @@ const handleCompleteOrder = () => {
         if (!confirmed) return;
 
         try {
-            await deleteOrder();
+            await cancelTempOrder(); // מחיקת TEMP בלבד 
             setItems([]);
+            navigate('/orders'); // חזרה לעמוד ההזמנות  
         } catch (err) {
             console.error("Failed to delete order", err);
         }
     };
 
-     const totalOrderSum = items.reduce(
-    (sum, item) => sum + item.unit_price * item.quantity, 0
-  );
+    const totalOrderSum = items.reduce(
+        (sum, item) => sum + item.unit_price * item.quantity, 0
+    );
 
-if (loading) return <div className='order-page'> ממתין לטעינה...</div>
+    if (loading) return <div className='order-page'> ממתין לטעינה...</div>
 
     return (
         <div className='order-page'>
@@ -81,6 +80,13 @@ if (loading) return <div className='order-page'> ממתין לטעינה...</div
                                 <h4>{item.title}</h4>
                                 <p>כמות: {item.quantity}</p>
                                 <p>מחיר ליחידה: {item.unit_price.toFixed(2)}</p>
+                                {typeof item.remaining_stock !== 'undefined' && (
+                                    <p className={item.remaining_stock > 0 ? 'stock-green' : 'stock-red'}>
+                                        נשאר במלאי: {item.remaining_stock}
+                                    </p>
+                                )}
+
+
                             </div>
                             <div className='item-summary'>
                                 <button className='remove-btn' onClick={() => handleRemoveItem(item.item_id)}>הסר</button>
@@ -90,19 +96,19 @@ if (loading) return <div className='order-page'> ממתין לטעינה...</div
                 }
             </div>
             {items.length > 0 && (
-        <>
-          <div className='order-total'>
-            <strong>סכום הזמנה:</strong> ${totalOrderSum.toFixed(2)}
-          </div>
-          <button className='delete-order-btn' onClick={handleDeleteOrder}>
-            מחק הזמנה
-          </button>
+                <>
+                    <div className='order-total'>
+                        <strong>סכום הזמנה:</strong> ${totalOrderSum.toFixed(2)}
+                    </div>
+                    <button className='delete-order-btn' onClick={handleDeleteOrder}>
+                        מחק הזמנה
+                    </button>
 
-           <button className='complete-order-btn' onClick={handleCompleteOrder}>
-            השלם את ההזמנה
-            </button>
-        </>
-      )}
+                    <button className='complete-order-btn' onClick={handleCompleteOrder}>
+                        השלם את ההזמנה
+                    </button>
+                </>
+            )}
             <Link to='/orders' className='back-link'>בחזרה להזמנות</Link>
         </div>
     )
